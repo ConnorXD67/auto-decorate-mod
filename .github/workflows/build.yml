@@ -1,0 +1,34 @@
+name: Build mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # mod.json needs the Geode version it is built for. Look up the newest release and write it in.
+      - name: Put the newest Geode version into mod.json
+        shell: bash
+        run: |
+          TAG=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/geode-sdk/geode/releases/latest | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
+          VERSION="${TAG#v}"
+          echo "Newest Geode release: $TAG"
+          sed -i "s/GEODE_VERSION_PLACEHOLDER/$VERSION/" mod.json
+          cat mod.json
+
+      - name: Build
+        uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          sdk: latest
+
+      - name: Save the .geode file
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-build-mod
+          path: ${{ steps.build.outputs.build-output }}
