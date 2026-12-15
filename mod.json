@@ -1,0 +1,11 @@
+{
+	"geode": "GEODE_VERSION_PLACEHOLDER",
+	"gd": {
+		"win": "*"
+	},
+	"id": "yourname.template-build",
+	"name": "Template Build",
+	"version": "v1.0.0",
+	"developer": "YourName",
+	"description": "Capture one decorated block, then stamp the same decoration around any blocks you select."
+}
