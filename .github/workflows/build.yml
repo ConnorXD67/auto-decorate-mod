@@ -15,7 +15,8 @@ jobs:
       - name: Put the newest Geode version into mod.json
         shell: bash
         run: |
-          TAG=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/geode-sdk/geode/releases/latest | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/geode-sdk/geode/releases/latest -o release.json
+          TAG=$(grep -m1 '"tag_name"' release.json | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
           VERSION="${TAG#v}"
           echo "Newest Geode release: $TAG"
           sed -i "s/GEODE_VERSION_PLACEHOLDER/$VERSION/" mod.json
